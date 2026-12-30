@@ -1,6 +1,10 @@
-# cv-generator
+# CV Generator
 
 ATS-friendly CV generator. Powered by LaTeX. Edit `data.tex`, get a PDF.
+
+## 0. Preview
+
+<img width="840" height="468" alt="image" title="Preview" src="https://github.com/user-attachments/assets/81323a68-2c61-4e30-938a-7d4c988ac5f4" />
 
 ## 1. Fork and clone
 
