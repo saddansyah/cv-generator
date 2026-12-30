@@ -1,0 +1,261 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.5in]{geometry}
+\usepackage{parskip}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{0pt}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.2em, labelsep=0.4em, itemsep=0.6pt, parsep=0pt, topsep=1pt}
+\setlist[description]{leftmargin=0pt, labelindent=0pt, labelsep=0.35em, itemsep=0.6pt, parsep=0pt, topsep=1pt}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\newcommand{\updatedat}{December 2026}
+
+
+% Define premium color palette
+\definecolor{primary}{HTML}{1E3A8A}    % Slate/Navy Blue
+\definecolor{secondary}{HTML}{475569}  % Cool Slate Gray
+\definecolor{bodycolor}{HTML}{1E293B}  % Very Dark Charcoal for body text
+
+\setcounter{secnumdepth}{0}
+
+\titleformat{\section}
+  {\large\bfseries\color{primary}}
+  {}
+  {0pt}
+  {}
+  [\vspace{1pt}{\color{secondary}\hrule height 0.5pt}]
+\titlespacing*{\section}{0pt}{5pt}{2pt}
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{bodycolor}}
+  {}
+  {0pt}
+  {}
+\titlespacing*{\subsection}{0pt}{4pt}{0pt}
+
+\titleformat{\subsubsection}
+  {\normalsize\mdseries\color{bodycolor}}
+  {}
+  {0pt}
+  {}
+\titlespacing*{\subsubsection}{0pt}{0pt}{1pt}
+
+\makeatletter
+% --- Data model: define everything empty so missing fields are safe ---
+\newcommand{\cv@name}{}
+\newcommand{\cv@location}{}
+\newcommand{\cv@email}{}
+\newcommand{\cv@linkedin}{}
+\newcommand{\cv@github}{}
+\newcommand{\cv@website}{}
+\newcommand{\cv@headline}{}
+\newcommand{\cv@keywords}{}
+\newcommand{\cv@summary}{}
+
+\newif\ifcv@haslocation \cv@haslocationfalse
+\newif\ifcv@hascontacts \cv@hascontactsfalse
+\newif\ifcv@hassummary  \cv@hassummaryfalse
+\newif\ifcv@hasskills   \cv@hasskillsfalse
+\newif\ifcv@hasjobs     \cv@hasjobsfalse
+\newif\ifcv@hasprojects \cv@hasprojectsfalse
+\newif\ifcv@haseducation \cv@haseducationfalse
+\newif\ifcv@hasorgs     \cv@hasorgsfalse
+\newif\ifcv@haslanguages \cv@haslanguagesfalse
+
+\newtoks\cv@contacts
+\newtoks\cv@skills
+\newtoks\cv@jobs
+\newtoks\cv@projects
+\newtoks\cv@educations
+\newtoks\cv@orgs
+\newtoks\cv@languages
+
+% --- Data commands used in data.tex ---
+\newcommand{\cvname}[1]{\gdef\cv@name{#1}}
+\newcommand{\cvlocation}[1]{\gdef\cv@location{#1}\cv@haslocationtrue}
+\newcommand{\cvheadline}[1]{\gdef\cv@headline{#1}}
+\newcommand{\cvkeywords}[1]{\gdef\cv@keywords{#1}}
+
+% --- Renderers ---
+\newcommand{\cv@jobitem}[5]{%
+  \subsection{#1 \hfill \normalfont\small\color{secondary}\textit{#2}}%
+  \subsubsection{#3 \hfill \normalfont\small\color{secondary}#4}%
+  \begin{itemize}#5\end{itemize}%
+}
+\newcommand{\cv@projectitem}[4]{%
+  \subsection{#1 \hfill \normalfont\small\color{secondary}\textit{#2}}%
+  \subsubsection{#3}%
+  \begin{itemize}#4\end{itemize}%
+}
+\newcommand{\cv@educationitem}[6]{%
+  \subsection{#1 \hfill \normalfont\small\color{secondary}\textit{#2}}%
+  \subsubsection{#3 \hfill \normalfont\small\color{secondary}#4}%
+  \if\relax\detokenize{#5}\relax\else GPA: #5\fi
+  \begin{itemize}#6\end{itemize}%
+}
+\newcommand{\cv@orgitem}[3]{%
+  \item \textbf{#1} --- #2 \textbullet\ #3%
+}
+
+% --- Data environments used in data.tex ---
+\NewDocumentEnvironment{cvjob}{m m m m +b}{%
+  \global\cv@hasjobstrue
+  \global\cv@jobs\expandafter{\the\cv@jobs\cv@jobitem{#1}{#2}{#3}{#4}{#5}}%
+}{}
+
+\NewDocumentEnvironment{cvproject}{m m m +b}{%
+  \global\cv@hasprojectstrue
+  \global\cv@projects\expandafter{\the\cv@projects\cv@projectitem{#1}{#2}{#3}{#4}}%
+}{}
+
+\NewDocumentEnvironment{cveducation}{m m m m m +b}{%
+  \global\cv@haseducationtrue
+  \global\cv@educations\expandafter{\the\cv@educations\cv@educationitem{#1}{#2}{#3}{#4}{#5}{#6}}%
+}{}
+
+\newcommand{\cvemail}[1]{%
+  \ifcv@hascontacts
+    \cv@contacts\expandafter{\the\cv@contacts\textbullet{} \href{mailto:#1}{#1}}%
+  \else
+    \cv@contacts\expandafter{\the\cv@contacts\href{mailto:#1}{#1}}%
+    \cv@hascontactstrue
+  \fi
+}
+\newcommand{\cvlinkedin}[1]{%
+  \ifcv@hascontacts
+    \cv@contacts\expandafter{\the\cv@contacts\textbullet{} \href{https://linkedin.com/in/#1}{linkedin.com/in/#1}}%
+  \else
+    \cv@contacts\expandafter{\the\cv@contacts\href{https://linkedin.com/in/#1}{linkedin.com/in/#1}}%
+    \cv@hascontactstrue
+  \fi
+}
+\newcommand{\cvgithub}[1]{%
+  \ifcv@hascontacts
+    \cv@contacts\expandafter{\the\cv@contacts\textbullet{} \href{https://github.com/#1}{github.com/#1}}%
+  \else
+    \cv@contacts\expandafter{\the\cv@contacts\href{https://github.com/#1}{github.com/#1}}%
+    \cv@hascontactstrue
+  \fi
+}
+\newcommand{\cvwebsite}[1]{%
+  \ifcv@hascontacts
+    \cv@contacts\expandafter{\the\cv@contacts\textbullet{} \href{#1}{#1}}%
+  \else
+    \cv@contacts\expandafter{\the\cv@contacts\href{#1}{#1}}%
+    \cv@hascontactstrue
+  \fi
+}
+
+\newcommand{\cvsummary}[1]{\gdef\cv@summary{#1}\cv@hassummarytrue}
+
+\newcommand{\cvskill}[2]{%
+  \cv@hasskillstrue
+  \cv@skills\expandafter{\the\cv@skills\item[#1:] #2}%
+}
+
+\newcommand{\cvorg}[3]{%
+  \cv@hasorgstrue
+  \cv@orgs\expandafter{\the\cv@orgs\cv@orgitem{#1}{#2}{#3}}%
+}
+
+\newcommand{\cvlanguage}[2]{%
+  \ifcv@haslanguages
+    \cv@languages\expandafter{\the\cv@languages\ \textbullet\ #1 (#2)}%
+  \else
+    \cv@languages\expandafter{\the\cv@languages#1 (#2)}%
+    \cv@haslanguagestrue
+  \fi
+}
+
+\makeatother
+
+\input{data.tex}
+
+\makeatletter
+\newcommand{\cv@author}{%
+  \ifcv@haslocation
+    \cv@location
+    \ifcv@hascontacts\ \\\fi
+  \fi
+  \the\cv@contacts
+}
+
+\newcommand{\cvsetup}{%
+  \title{\cv@name}%
+  \author{\cv@author}%
+  \hypersetup{
+    colorlinks=true,
+    urlcolor=primary,
+    linkcolor=primary,
+    pdftitle={\cv@name\ - CV},
+    pdfauthor={\cv@name},
+    pdfsubject={\cv@headline},
+    pdfkeywords={\cv@keywords}
+  }%
+}
+
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\Large\bfseries\color{primary}\@title\par}
+    \vspace{2pt}
+    {\normalsize\color{bodycolor}\@author\par}
+  \end{center}
+}
+\makeatother
+
+\cvsetup
+
+\makeatletter
+\begin{document}
+\fontsize{10}{12.2}\selectfont\color{bodycolor}\raggedbottom
+
+\maketitle
+\vspace{-4pt}
+
+\ifcv@hassummary
+  \section{Summary}
+  \cv@summary
+\fi
+
+\ifcv@hasskills
+  \section{Skills}
+  \begin{description}
+    \the\cv@skills
+  \end{description}
+\fi
+
+\ifcv@hasjobs
+  \section{Work Experiences}
+  \the\cv@jobs
+\fi
+
+\ifcv@hasprojects
+  \section{Projects}
+  \the\cv@projects
+\fi
+
+\ifcv@haseducation
+  \section{Education}
+  \the\cv@educations
+\fi
+
+\ifcv@hasorgs
+  \section{Organizations \& Volunteering}
+  \begin{itemize}
+    \the\cv@orgs
+  \end{itemize}
+\fi
+
+\ifcv@haslanguages
+  \section{Languages}
+  \the\cv@languages
+\fi
+
+\makeatother
+\end{document}
